@@ -2,7 +2,7 @@
 
 这一页渲染的是 [`content/index.md`](https://github.com/nuxt/starter/blob/content/content/index.md) 里的 Markdown，用来演示 @nuxt/content 的页面渲染能力。站点的实际首页由 `app/pages/index.vue` 提供。
 
-五个分类的内容都可以从顶部导航进入，笔记也能在 `/manage` 页面上传与删除。
+六个分类的内容都可以从顶部导航进入，笔记也能在 `/manage` 页面上传与删除。
 
 ## 管理内容
 

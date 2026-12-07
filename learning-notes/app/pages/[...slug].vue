@@ -19,6 +19,7 @@ const collectionKeyMap: Record<string, string> = {
   nitro: 'nitro',
   python: 'python',
   'ai-agent': 'aiAgent',
+  'backend-ops': 'backendOps',
 }
 
 const collectionName = computed(() => collectionKeyMap[section.value] || '')
@@ -31,7 +32,7 @@ const { data: page } = await useAsyncData(
   async () => {
     const col = collectionName.value
     if (col) {
-      return queryCollection(col as 'notes' | 'nuxt' | 'nitro' | 'python' | 'aiAgent')
+      return queryCollection(col as 'notes' | 'nuxt' | 'nitro' | 'python' | 'aiAgent' | 'backendOps')
         .path(fullPath.value)
         .first()
     }
@@ -59,6 +60,8 @@ const breadcrumbs = computed(() => {
     python: 'Python',
     'ai-agent': 'AI Agent',
     aiAgent: 'AI Agent',
+    'backend-ops': '后端与运维',
+    backendOps: '后端与运维',
   }
 
   if (parts.length > 0 && categoryLabels[parts[0]]) {
@@ -140,6 +143,8 @@ function getCategoryLabel(col: string): string {
     python: 'Python',
     'ai-agent': 'AI Agent',
     aiAgent: 'AI Agent',
+    'backend-ops': '后端与运维',
+    backendOps: '后端与运维',
   }
   return labels[col] || col
 }

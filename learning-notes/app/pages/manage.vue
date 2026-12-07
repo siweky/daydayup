@@ -26,6 +26,7 @@ const categories = [
   { value: 'nitro', label: 'Nitro 文档' },
   { value: 'python', label: 'Python 文档' },
   { value: 'ai-agent', label: 'AI Agent 文档' },
+  { value: 'backend-ops', label: '后端与运维文档' },
 ]
 
 const pendingCount = computed(() => pendingFiles.value.filter(f => f.status === 'pending').length)
@@ -154,6 +155,7 @@ function getCategoryIcon(cat: string): string {
     nitro: '⚡',
     python: '🐍',
     'ai-agent': '🤖',
+    'backend-ops': '🖥️',
   }
   return icons[cat] || '📄'
 }

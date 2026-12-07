@@ -22,5 +22,9 @@ export default defineContentConfig({
       type: 'page',
       source: 'ai-agent/**',
     }),
+    backendOps: defineCollection({
+      type: 'page',
+      source: 'backend-ops/**',
+    }),
   },
 })

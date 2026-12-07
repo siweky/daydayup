@@ -793,6 +793,22 @@ html.dark .cat-agent:hover .cat-arrow { color: #38bdf8; }
 .card-badge.badge-ai-agent { background: rgba(14, 165, 233, 0.12); color: #0284c7; }
 html.dark .card-badge.badge-ai-agent { color: #38bdf8; }
 
+/* ===== 后端与运维模块配色 ===== */
+.stat-ops { border-left-color: #0d9488; }
+.stat-ops .stat-number { color: #0d9488; }
+.stat-ops:hover { border-color: #0d9488; border-left-color: #0d9488; }
+html.dark .stat-ops { border-left-color: #2dd4bf; }
+html.dark .stat-ops .stat-number { color: #2dd4bf; }
+
+.cat-ops .cat-icon { background: rgba(20, 184, 166, 0.12); color: #0d9488; }
+.cat-ops:hover { border-color: rgba(20, 184, 166, 0.4); }
+.cat-ops:hover .cat-arrow { color: #0d9488; }
+html.dark .cat-ops .cat-icon { color: #2dd4bf; }
+html.dark .cat-ops:hover .cat-arrow { color: #2dd4bf; }
+
+.card-badge.badge-backend-ops { background: rgba(20, 184, 166, 0.12); color: #0d9488; }
+html.dark .card-badge.badge-backend-ops { color: #2dd4bf; }
+
 /* ===== Section Title ===== */
 .section-title {
   font-size: 1.25rem;

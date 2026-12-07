@@ -40,6 +40,7 @@ function getCategoryLabel(cat: string): string {
     nitro: 'Nitro',
     python: 'Python',
     'ai-agent': 'AI Agent',
+    'backend-ops': '后端与运维',
   }
   return labels[cat] || cat
 }
