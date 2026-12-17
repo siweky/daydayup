@@ -31,14 +31,27 @@ watch(() => route.path, () => {
 <template>
   <nav class="navbar">
     <div class="navbar-inner">
-      <NuxtLink to="/" class="navbar-brand">
-        <svg class="logo-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-          <line x1="8" y1="7" x2="16" y2="7"/>
-          <line x1="8" y1="11" x2="14" y2="11"/>
+      <NuxtLink to="/" class="navbar-brand" aria-label="返回首页">
+        <svg class="logo-svg" viewBox="0 0 48 48" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="logo-trail" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+            <linearGradient id="logo-star" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#f97316"/>
+            </linearGradient>
+          </defs>
+          <!-- 上升轨迹：daydayup -->
+          <path d="M8 40 C 17 40, 19.5 27, 28 27 C 36.5 27, 39 14, 47 14" fill="none" stroke="url(#logo-trail)" stroke-width="3" stroke-linecap="round"/>
+          <!-- 三个成长节点 -->
+          <circle cx="8" cy="40" r="3.6" fill="#6366f1"/>
+          <circle cx="28" cy="27" r="3.6" fill="#818cf8"/>
+          <circle cx="47" cy="14" r="3.6" fill="#a855f7"/>
+          <!-- 终点星：目标与里程碑 -->
+          <path d="M43 2.5 l1.9 4 4 1.9 -4 1.9 -1.9 4 -1.9 -4 -4 -1.9 4 -1.9 z" fill="url(#logo-star)"/>
         </svg>
-        <span>学习笔记</span>
       </NuxtLink>
 
       <ul class="navbar-links">

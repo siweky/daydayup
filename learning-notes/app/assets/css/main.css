@@ -407,7 +407,7 @@ tr:hover td {
 .navbar-brand {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -428,6 +428,12 @@ tr:hover td {
 .navbar-brand .logo-svg {
   color: var(--accent);
   flex-shrink: 0;
+  transition: transform var(--transition);
+}
+
+/* 新 logo：悬停时轨迹微微上升，呼应 daydayup 的成长感 */
+.navbar-brand:hover .logo-svg {
+  transform: translateY(-2px) rotate(-3deg);
 }
 
 .nav-search {
