@@ -192,6 +192,97 @@ pre strong, pre b {
   color: inherit;
 }
 
+/* ===== Focus Mode（专注模式：关粒子背景、文字退化为差异化深色） ===== */
+/* 停掉根元素上的彩虹动画，避免空转重绘 */
+html.focus-mode {
+  animation: none;
+}
+
+/* 渐变文字统一退化为纯色，按层级差异化，避免一片纯黑 */
+html.focus-mode h1,
+html.focus-mode .hero h1,
+html.focus-mode h2,
+html.focus-mode h3,
+html.focus-mode h4,
+html.focus-mode h5,
+html.focus-mode h6,
+html.focus-mode strong,
+html.focus-mode b,
+html.focus-mode .gradient-text,
+html.focus-mode .stat-number {
+  background: none;
+  -webkit-background-clip: unset;
+  background-clip: unset;
+  -webkit-text-fill-color: unset;
+  color: var(--focus-heading-color);
+  animation: none;
+}
+
+/* 大标题（页面主标题 / hero 标题）：接近黑但保留一点蓝墨色 */
+html.focus-mode h1,
+html.focus-mode .hero h1 {
+  color: var(--focus-title-color);
+}
+
+/* 小标题（h2-h4 及文章小节）：介于大标题与正文之间的深灰 */
+html.focus-mode h2,
+html.focus-mode h3,
+html.focus-mode h4,
+html.focus-mode h5,
+html.focus-mode h6 {
+  color: var(--focus-subheading-color);
+}
+
+/* 正文 / 副标题：柔和深灰，长文阅读更省眼 */
+html.focus-mode .hero .subtitle {
+  color: var(--focus-body-color);
+}
+
+html.focus-mode p,
+html.focus-mode li,
+html.focus-mode .article-content p {
+  color: var(--focus-body-color);
+}
+
+/* 数字统计卡的彩色数字也统一退化为深灰（保持可读、去掉炫彩） */
+html.focus-mode .stat-card .stat-number,
+html.focus-mode .stat-agent .stat-number,
+html.focus-mode .stat-ops .stat-number,
+html.focus-mode .stat-notes .stat-number,
+html.focus-mode .stat-nuxt .stat-number,
+html.focus-mode .stat-nitro .stat-number,
+html.focus-mode .stat-python .stat-number {
+  color: var(--focus-subheading-color);
+}
+html.focus-mode html.dark .stat-notes .stat-number,
+html.focus-mode html.dark .stat-nuxt .stat-number,
+html.focus-mode html.dark .stat-nitro .stat-number,
+html.focus-mode html.dark .stat-python .stat-number,
+html.focus-mode html.dark .stat-agent .stat-number,
+html.focus-mode html.dark .stat-ops .stat-number {
+  color: var(--focus-subheading-color);
+}
+
+/* 专注模式下隐藏粒子背景画布（与 JS 停止动画双保险，SSR 首屏也不闪） */
+html.focus-mode .particle-canvas {
+  display: none;
+}
+
+/* 暗色主题下专注模式的深色值（相对暗背景仍保持对比度） */
+:root {
+  --focus-title-color: #111827;
+  --focus-subheading-color: #374151;
+  --focus-heading-color: #1f2937;
+  --focus-body-color: #4b5563;
+}
+
+html.dark {
+  --focus-title-color: #f3f4f6;
+  --focus-subheading-color: #d1d5db;
+  --focus-heading-color: #e5e7eb;
+  --focus-body-color: #cbd5e1;
+}
+
 blockquote {
   border-left: 4px solid var(--accent);
   padding: 0.75em 1.25em;
@@ -444,6 +535,17 @@ tr:hover td {
 .theme-toggle:hover {
   color: var(--text-primary);
   background: var(--bg-input);
+  border-color: var(--border);
+}
+
+/* 专注模式开关：沿用主题按钮尺寸，开启时给个高亮描边提示状态 */
+.focus-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.focus-toggle.focus-on {
+  color: var(--accent);
   border-color: var(--border);
 }
 
@@ -2076,6 +2178,13 @@ html.dark .upload-status.error {
   }
   .hero .subtitle {
     animation: none;
+  }
+}
+
+/* 专注模式下与 reduced-motion 一致：hero 渐变同样退化 */
+@media (prefers-reduced-motion: reduce) {
+  html.focus-mode .hero h1 {
+    color: var(--focus-title-color);
   }
 }
 

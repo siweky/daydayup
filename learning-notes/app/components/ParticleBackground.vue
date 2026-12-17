@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 
 const canvasRef = ref<HTMLCanvasElement>()
-const { isDark } = useTheme()
+const { isDark, focusMode } = useTheme()
 
 let animationId: number
 let renderer: THREE.WebGLRenderer
@@ -265,12 +265,51 @@ watch(isDark, () => {
   (linesMesh.material as THREE.LineBasicMaterial).opacity = colors.lineOpacity
 })
 
+// 专注模式：暂停/恢复动画与事件监听，隐藏画布
+function stopAnimation() {
+  if (animationId) {
+    cancelAnimationFrame(animationId)
+    animationId = 0
+  }
+  window.removeEventListener('mousemove', onMouseMove)
+  if (canvasRef.value) {
+    canvasRef.value.style.display = 'none'
+  }
+}
+
+function resumeAnimation() {
+  if (canvasRef.value) {
+    canvasRef.value.style.display = ''
+  }
+  window.addEventListener('mousemove', onMouseMove)
+  if (renderer && !animationId) {
+    animate()
+  }
+}
+
+watch(focusMode, (on) => {
+  if (!renderer) return
+  if (on) {
+    stopAnimation()
+  } else {
+    resumeAnimation()
+  }
+})
+
 onMounted(() => {
   nextTick(() => initScene())
+  // 专注模式默认开启：首帧前直接不启动动画
+  if (focusMode.value) {
+    nextTick(() => {
+      if (renderer) stopAnimation()
+    })
+  }
 })
 
 onBeforeUnmount(() => {
-  cancelAnimationFrame(animationId)
+  if (animationId) {
+    cancelAnimationFrame(animationId)
+  }
   window.removeEventListener('mousemove', onMouseMove)
   window.removeEventListener('resize', onResize)
 

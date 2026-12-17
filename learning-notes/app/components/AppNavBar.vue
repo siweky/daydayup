@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { isDark, toggleTheme } = useTheme()
+const { isDark, toggleTheme, focusMode, toggleFocusMode } = useTheme()
 
 const mobileMenuOpen = ref(false)
 const searchQuery = ref('')
@@ -66,6 +66,22 @@ watch(() => route.path, () => {
           </svg>
           <svg v-else viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button
+          class="theme-toggle focus-toggle"
+          :class="{ 'focus-on': focusMode }"
+          :title="focusMode ? '专注模式已开启：点击恢复粒子背景与渐变文字' : '专注模式已关闭：点击关闭粒子背景并简化文字'"
+          :aria-pressed="focusMode"
+          @click="toggleFocusMode"
+        >
+          <svg v-if="focusMode" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+          <svg v-else viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
           </svg>
         </button>
         <button class="hamburger" @click="mobileMenuOpen = !mobileMenuOpen">
