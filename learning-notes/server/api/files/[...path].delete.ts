@@ -5,6 +5,7 @@ import { existsSync } from 'fs'
 export default defineEventHandler(async (event) => {
   try {
     assertMethod(event, 'DELETE')
+    assertManageKey(event)
 
     // Get the path parameter from the catch-all route
     const params = getRouterParams(event)

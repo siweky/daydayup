@@ -2,6 +2,8 @@ import { promises as fs } from 'node:fs'
 import { join, extname, basename } from 'node:path'
 
 export default defineEventHandler(async (event) => {
+  assertManageKey(event)
+
   const body = await readMultipartFormData(event)
 
   if (!body || body.length === 0) {

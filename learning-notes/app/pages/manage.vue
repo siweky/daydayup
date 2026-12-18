@@ -20,6 +20,57 @@ const uploadStatus = ref<{ type: 'success' | 'error'; message: string } | null>(
 const fileList = ref<FileItem[]>([])
 const loading = ref(false)
 
+// ---- 管理模块解锁：密钥存 sessionStorage，仅当前浏览器会话有效 ----
+const MANAGE_KEY_STORAGE = 'manage-key'
+const manageKey = ref('')
+const unlocked = ref(false)
+const unlocking = ref(false)
+const unlockError = ref('')
+
+function loadStoredKey() {
+  try {
+    manageKey.value = sessionStorage.getItem(MANAGE_KEY_STORAGE) || ''
+  } catch {
+    manageKey.value = ''
+  }
+  unlocked.value = Boolean(manageKey.value)
+}
+
+async function unlock() {
+  const key = manageKey.value.trim()
+  if (!key) {
+    unlockError.value = '请输入访问密钥'
+    return
+  }
+  unlocking.value = true
+  unlockError.value = ''
+  try {
+    // 用密钥请求文件列表验证：错误密钥会返回 401
+    await $fetch('/api/files', { headers: { 'x-manage-key': key } })
+    sessionStorage.setItem(MANAGE_KEY_STORAGE, key)
+    unlocked.value = true
+    await fetchFiles()
+  } catch (e: any) {
+    unlockError.value = e?.statusCode === 401
+      ? '密钥不正确，无法解锁'
+      : (e?.data?.message || '解锁失败，请稍后重试')
+  } finally {
+    unlocking.value = false
+  }
+}
+
+function lock() {
+  sessionStorage.removeItem(MANAGE_KEY_STORAGE)
+  manageKey.value = ''
+  unlocked.value = false
+  uploadStatus.value = null
+  fileList.value = []
+}
+
+function authHeaders(): Record<string, string> {
+  return { 'x-manage-key': manageKey.value }
+}
+
 const categories = [
   { value: 'notes', label: '个人笔记' },
   { value: 'nuxt', label: 'Nuxt 文档' },
@@ -89,6 +140,7 @@ async function uploadAllFiles() {
       await $fetch('/api/upload', {
         method: 'POST',
         body: formData,
+        headers: authHeaders(),
       })
       item.status = 'success'
       successCount++
@@ -118,7 +170,9 @@ async function uploadAllFiles() {
 async function fetchFiles() {
   loading.value = true
   try {
-    const data = await $fetch<{ files: FileItem[] }>('/api/files')
+    const data = await $fetch<{ files: FileItem[] }>('/api/files', {
+      headers: authHeaders(),
+    })
     fileList.value = data.files || []
   } catch {
     fileList.value = []
@@ -132,6 +186,7 @@ async function deleteFile(filePath: string) {
     await $fetch('/api/files/delete', {
       method: 'POST',
       body: { path: filePath },
+      headers: authHeaders(),
     })
     uploadStatus.value = { type: 'success', message: '文件已删除' }
     await fetchFiles()
@@ -169,16 +224,53 @@ const pendingUploadList = computed(() =>
 )
 
 onMounted(() => {
-  fetchFiles()
+  loadStoredKey()
+  if (unlocked.value) {
+    fetchFiles()
+  }
 })
 </script>
 
 <template>
   <div class="container page-container">
     <ClientOnly>
-      <div class="page-header">
-        <h1>文档管理</h1>
-        <p>上传和管理 Markdown 文档</p>
+      <!-- 未解锁：密钥验证界面 -->
+      <div v-if="!unlocked" class="manage-lock">
+        <div class="lock-card">
+          <div class="lock-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <h1>管理模块已锁定</h1>
+          <p class="lock-hint">此功能仅限站长使用，请输入访问密钥解锁</p>
+          <form class="lock-form" @submit.prevent="unlock">
+            <input
+              v-model="manageKey"
+              type="password"
+              class="lock-input"
+              placeholder="访问密钥"
+              autocomplete="off"
+              :disabled="unlocking"
+            />
+            <a-button type="primary" html-type="submit" :loading="unlocking" block>
+              解锁
+            </a-button>
+          </form>
+          <p v-if="unlockError" class="lock-error">{{ unlockError }}</p>
+          <p class="lock-note">密钥保存在当前浏览器会话中，关闭浏览器后自动锁定</p>
+        </div>
+      </div>
+
+      <!-- 已解锁：管理界面 -->
+      <div v-else>
+      <div class="page-header manage-header">
+        <div>
+          <h1>文档管理</h1>
+          <p>上传和管理 Markdown 文档</p>
+        </div>
+        <a-button size="small" @click="lock">退出解锁</a-button>
       </div>
 
       <!-- Upload Section -->
@@ -311,6 +403,7 @@ onMounted(() => {
           <a-empty v-else description="暂无已上传的文件" />
         </a-spin>
       </div>
+      </div>
 
       <template #fallback>
         <div class="page-header">
@@ -327,6 +420,70 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* ---- 解锁界面 ---- */
+.manage-lock {
+  display: flex;
+  justify-content: center;
+  padding: 4rem 1rem;
+}
+.lock-card {
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+  padding: 2.5rem 2rem;
+  border: 1px solid var(--border, #e8e8e8);
+  border-radius: 12px;
+  background: var(--bg-card, #fff);
+  box-shadow: var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.07));
+}
+.lock-icon {
+  color: var(--text-muted, #999);
+  margin-bottom: 1rem;
+}
+.lock-card h1 {
+  font-size: 1.375rem;
+  margin: 0 0 0.5rem;
+}
+.lock-hint {
+  color: var(--text-secondary, #666);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+.lock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.lock-input {
+  width: 100%;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+  border: 1px solid var(--border, #e8e8e8);
+  border-radius: 8px;
+  background: var(--bg-input, #fafafa);
+  color: var(--text-primary, #333);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+.lock-input:focus {
+  border-color: var(--accent, #1677ff);
+}
+.lock-error {
+  margin-top: 0.75rem;
+  color: #ff4d4f;
+  font-size: 0.85rem;
+}
+.lock-note {
+  margin-top: 1.25rem;
+  color: var(--text-muted, #999);
+  font-size: 0.75rem;
+}
+.manage-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
 .manage-section {
   margin-bottom: 2rem;
 }

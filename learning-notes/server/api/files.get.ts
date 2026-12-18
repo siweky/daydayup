@@ -1,7 +1,9 @@
 import { promises as fs } from 'node:fs'
 import { join, relative, extname } from 'node:path'
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  assertManageKey(event)
+
   const contentDir = join(process.cwd(), 'content')
   const categories = ['notes', 'nuxt', 'nitro', 'python', 'ai-agent', 'backend-ops']
   const files: Array<{ name: string; category: string; path: string }> = []

@@ -8,6 +8,11 @@ export default defineNuxtConfig({
 
   compatibilityDate: '2024-04-03',
 
+  // 管理模块密钥：从 .env 注入，服务端通过 useRuntimeConfig 读取
+  runtimeConfig: {
+    manageKey: '',
+  },
+
   build: {
     transpile: ['@ant-design/icons-vue'],
   },

@@ -14,8 +14,26 @@ const navLinks = [
   { label: '后端与运维', to: '/backend-ops' },
   { label: '书签', to: '/bookmarks' },
   { label: '小工具', to: '/tools' },
-  { label: '管理', to: '/manage' },
 ]
+
+// 「管理」入口仅在当前浏览器会话解锁过管理模块后才显示
+const manageUnlocked = ref(false)
+
+function refreshManageVisibility() {
+  try {
+    manageUnlocked.value = Boolean(sessionStorage.getItem('manage-key'))
+  } catch {
+    manageUnlocked.value = false
+  }
+}
+
+onMounted(() => {
+  refreshManageVisibility()
+})
+
+watch(() => route.fullPath, () => {
+  refreshManageVisibility()
+})
 
 function closeMobile() {
   mobileMenuOpen.value = false
@@ -57,6 +75,9 @@ watch(() => route.path, () => {
       <ul class="navbar-links">
         <li v-for="link in navLinks" :key="link.to">
           <NuxtLink :to="link.to">{{ link.label }}</NuxtLink>
+        </li>
+        <li v-if="manageUnlocked" class="nav-manage-link">
+          <NuxtLink to="/manage">管理</NuxtLink>
         </li>
       </ul>
 
@@ -109,6 +130,9 @@ watch(() => route.path, () => {
   <div class="mobile-nav" :class="{ open: mobileMenuOpen }">
     <NuxtLink v-for="link in navLinks" :key="link.to" :to="link.to" @click="closeMobile">
       {{ link.label }}
+    </NuxtLink>
+    <NuxtLink v-if="manageUnlocked" to="/manage" @click="closeMobile">
+      管理
     </NuxtLink>
   </div>
 </template>

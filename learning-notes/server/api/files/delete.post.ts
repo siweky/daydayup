@@ -2,6 +2,8 @@ import { promises as fs } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 export default defineEventHandler(async (event) => {
+  assertManageKey(event)
+
   const body = await readBody(event)
 
   if (!body?.path) {
